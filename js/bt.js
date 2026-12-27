@@ -1,189 +1,86 @@
-const STORAGE_KEY = 'SET_EMS_REMOTE_MIC_V2';
-const AUTH_STORAGE_KEY = 'SET_EMS_LOGGED';
+const API_URL = 'api.php';
 
-const LABS_DATA = [
-  { id: 'LAB-IT', name: 'Phòng Dạy học CNTT', dept: 'Khoa Công nghệ Thông tin', manager: 'TS. Đặng Thu Thảo', room: 'Khu A1 - P.201' },
-  { id: 'LAB-EE', name: 'Phòng Thực hành Điện - Điện tử', dept: 'Khoa Điện - Điện tử', manager: 'ThS. Lê Quốc Bảo', room: 'Khu B1 - P.102' },
-  { id: 'LAB-ME', name: 'Phòng Cơ khí - Động Lực', dept: 'Khoa Cơ khí - Động Lực', manager: 'TS. Trần Minh Hoàng', room: 'Khu C1 - P.101' },
-  { id: 'LAB-CE', name: 'Phòng Thực hành Xây Dựng', dept: 'Khoa Xây Dựng', manager: 'ThS. Phạm Gia Hưng', room: 'Khu D1 - P.202' },
-  { id: 'LAB-EN', name: 'Phòng Thí nghiệm Môi Trường', dept: 'Khoa Môi Trường', manager: 'TS. Võ Hoàng Yến', room: 'Khu E1 - P.105' }
-];
-
-const DEPARTMENTS = [
-  'Khoa Công nghệ Thông tin',
-  'Khoa Điện - Điện tử',
-  'Khoa Xây Dựng',
-  'Khoa Cơ khí - Động Lực',
-  'Khoa Môi Trường'
-];
-
-const DEFAULT_STATE = {
-  equipment: [
-    {
-      id: 'EQ1',
-      code: 'SET-RML-001',
-      name: 'Remote Máy lạnh Daikin Inverter',
-      serial: 'SN-RML-1001',
-      dept: 'Khoa Công nghệ Thông tin',
-      lab: 'Phòng Dạy học CNTT',
-      status: 'ready',
-      specs: 'Điều khiển hồng ngoại, màn hình LCD, kèm 2 pin AAA'
-    },
-    {
-      id: 'EQ2',
-      code: 'SET-RTV-002',
-      name: 'Remote Smart TV Sony 65 inch',
-      serial: 'SN-RTV-2002',
-      dept: 'Khoa Điện - Điện tử',
-      lab: 'Phòng Thực hành Điện - Điện tử',
-      status: 'ready',
-      specs: 'Hỗ trợ tìm kiếm giọng nói, kết nối Bluetooth'
-    },
-    {
-      id: 'EQ3',
-      code: 'SET-RMC-003',
-      name: 'Remote Máy chiếu Epson EB-X06',
-      serial: 'SN-RMC-3003',
-      dept: 'Khoa Cơ khí - Động Lực',
-      lab: 'Phòng Cơ khí - Động Lực',
-      status: 'borrowed',
-      specs: 'Khoảng cách thu phát 10m, tích hợp nút dừng hình Freeze'
-    },
-    {
-      id: 'EQ4',
-      code: 'SET-MIC-004',
-      name: 'Bộ Mic không dây & Loa trợ giảng JBL',
-      serial: 'SN-MIC-4004',
-      dept: 'Khoa Xây Dựng',
-      lab: 'Phòng Thực hành Xây Dựng',
-      status: 'ready',
-      specs: 'Kèm 2 tay Mic không dây UHF, loa công suất 150W'
-    },
-    {
-      id: 'EQ5',
-      code: 'SET-MIC-005',
-      name: 'Mic Loa phóng thanh cầm tay Takstar',
-      serial: 'SN-MIC-5005',
-      dept: 'Khoa Môi Trường',
-      lab: 'Phòng Thí nghiệm Môi Trường',
-      status: 'broken',
-      specs: 'Pin sạc Lithium dung lượng cao, kèm dây đeo'
-    },
-    {
-      id: 'EQ6',
-      code: 'SET-RML-006',
-      name: 'Remote Máy lạnh Panasonic 2HP',
-      serial: 'SN-RML-6006',
-      dept: 'Khoa Công nghệ Thông tin',
-      lab: 'Phòng Dạy học CNTT',
-      status: 'broken',
-      specs: 'Điều khiển máy lạnh âm trần phòng máy'
-    },
-    {
-      id: 'EQ7',
-      code: 'SET-RMC-007',
-      name: 'Remote Máy chiếu Panasonic PT-LB305',
-      serial: 'SN-RMC-7007',
-      dept: 'Khoa Điện - Điện tử',
-      lab: 'Phòng Thực hành Điện - Điện tử',
-      status: 'ready',
-      specs: 'Kèm bút trình chiếu laser, 2 pin AAA'
-    },
-    {
-      id: 'EQ8',
-      code: 'SET-RTV-008',
-      name: 'Remote TV Samsung QLED 75 inch',
-      serial: 'SN-RTV-8008',
-      dept: 'Khoa Xây Dựng',
-      lab: 'Phòng Thực hành Xây Dựng',
-      status: 'ready',
-      specs: 'Sạc năng lượng mặt trời (SolarCell Remote)'
-    }
-  ],
-  borrows: [
-    {
-      id: 'PM-1001',
-      eqId: 'EQ3',
-      eqCode: 'SET-RMC-003',
-      eqName: 'Remote Máy chiếu Epson EB-X06',
-      borrowerName: 'Lê Minh Tuấn',
-      borrowerCode: '110124088',
-      role: 'Sinh viên',
-      purpose: 'Báo cáo tiểu luận tại Phòng Cơ khí C1-101',
-      borrowDate: '2026-11-02',
-      dueDate: '2026-11-05',
-      status: 'borrowing'
-    }
-  ],
-  maintenances: [
-    {
-      id: 'BH-2001',
-      eqId: 'EQ5',
-      eqCode: 'SET-MIC-005',
-      eqName: 'Mic Loa phóng thanh cầm tay Takstar',
-      type: 'Mất tín hiệu / Rè âm thanh',
-      issue: 'Mic bật lên nguồn nhưng không thu được tiếng, loa bị rè khi tăng âm lượng.',
-      date: '2026-11-01',
-      status: 'processing'
-    },
-    {
-      id: 'BH-2002',
-      eqId: 'EQ6',
-      eqCode: 'SET-RML-006',
-      eqName: 'Remote Máy lạnh Panasonic 2HP',
-      type: 'Hỏng phần cứng / Liệt nút',
-      issue: 'Liệt nút bật/tắt nguồn và màn hình LCD bị mờ không hiện nhiệt độ.',
-      date: '2026-11-03',
-      status: 'processing'
-    }
-  ]
+let appState = {
+  departments: [],
+  labs: [],
+  equipment: [],
+  borrows: [],
+  maintenances: []
 };
 
-let appState = loadData();
-
 // ==========================================
-// 1. TIỆN ÍCH & LƯU TRỮ DỮ LIỆU
+// 1. TIỆN ÍCH & GIAO TIẾP API MYSQL (FETCH)
 // ==========================================
-function cloneDefaultState() {
-  return JSON.parse(JSON.stringify(DEFAULT_STATE));
-}
-
-function loadData() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const initial = cloneDefaultState();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-      return initial;
-    }
-    const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.equipment)) {
-      const fallback = cloneDefaultState();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
-      return fallback;
-    }
-    return {
-      equipment: parsed.equipment,
-      borrows: Array.isArray(parsed.borrows) ? parsed.borrows : [],
-      maintenances: Array.isArray(parsed.maintenances) ? parsed.maintenances : []
-    };
-  } catch (err) {
-    const fallback = cloneDefaultState();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
-    return fallback;
+function ensureHttpProtocol() {
+  if (window.location.protocol === 'file:') {
+    alert(
+      'Bạn đang mở trực tiếp file HTML (file://). Để kết nối PHP & MySQL, hãy mở qua XAMPP theo địa chỉ http://localhost/set_ems/!'
+    );
+    return false;
   }
+  return true;
 }
 
-function saveData() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+async function apiRequest(action, method = 'GET', payload = null) {
+  if (!ensureHttpProtocol()) {
+    throw new Error('Cần chạy qua HTTP (XAMPP localhost) để gọi api.php');
+  }
+
+  const options = {
+    method,
+    credentials: 'same-origin',
+    headers: {}
+  };
+
+  if (payload !== null) {
+    options.headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(payload);
+  }
+
+  const response = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`, options);
+  const result = await response.json().catch(() => ({
+    ok: false,
+    message: `Máy chủ trả về phản hồi không hợp lệ (HTTP ${response.status}).`
+  }));
+
+  if (response.status === 401 && action !== 'login') {
+    setAuthUI(false);
+  }
+
+  if (!response.ok || !result.ok) {
+    throw new Error(result.message || `Lỗi kết nối máy chủ (HTTP ${response.status})`);
+  }
+
+  return result;
+}
+
+function applyServerData(data) {
+  if (!data) return;
+  appState = {
+    departments: Array.isArray(data.departments) ? data.departments : [],
+    labs: Array.isArray(data.labs) ? data.labs : [],
+    equipment: Array.isArray(data.equipment) ? data.equipment : [],
+    borrows: Array.isArray(data.borrows) ? data.borrows : [],
+    maintenances: Array.isArray(data.maintenances) ? data.maintenances : []
+  };
   refreshAllViews();
 }
 
-function resetSampleData() {
-  if (confirm('Khôi phục toàn bộ dữ liệu mẫu (Remote máy lạnh, Remote TV, Remote máy chiếu, Mic loa)?')) {
-    appState = cloneDefaultState();
-    saveData();
-    showToast('Đã khôi phục dữ liệu mẫu thành công!');
+async function loadDataFromServer() {
+  const res = await apiRequest('bootstrap', 'GET');
+  applyServerData(res.data);
+}
+
+async function resetSampleData() {
+  if (!confirm('Khôi phục toàn bộ dữ liệu mẫu trên MySQL (Remote máy lạnh, Remote TV, Remote máy chiếu, Mic loa)?')) {
+    return;
+  }
+  try {
+    const res = await apiRequest('reset_sample', 'POST', {});
+    applyServerData(res.data);
+    showToast(res.message || 'Đã khôi phục dữ liệu mẫu thành công!');
+  } catch (err) {
+    alert(err.message);
   }
 }
 
@@ -207,15 +104,6 @@ function escapeHtml(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-function generateRecordId(prefix, existingList) {
-  const existingIds = new Set(existingList.map(item => item.id));
-  let id;
-  do {
-    id = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
-  } while (existingIds.has(id));
-  return id;
 }
 
 function switchTab(tabId) {
@@ -286,7 +174,11 @@ function renderDashboard() {
   document.getElementById('navBorrowCount').textContent = activeBorrows.length;
   document.getElementById('navMaintCount').textContent = brokenCount;
 
-  const deptHtml = DEPARTMENTS.map(dept => {
+  const departments = appState.departments.length
+    ? appState.departments
+    : [...new Set(eqs.map(e => e.dept).filter(Boolean))];
+
+  const deptHtml = departments.map(dept => {
     const items = eqs.filter(e => e.dept === dept);
     const percent = eqs.length ? Math.round((items.length / eqs.length) * 100) : 0;
     return `
@@ -397,13 +289,24 @@ function renderEquipmentTable() {
   `).join('');
 }
 
-function populateLabSelect() {
+function populateLabSelect(selectedDept = null, selectedLabName = null) {
   const select = document.getElementById('eqLab');
-  select.innerHTML = LABS_DATA.map(l => `<option value="${escapeHtml(l.name)}">${escapeHtml(l.name)}</option>`).join('');
+  const dept = selectedDept ?? document.getElementById('eqDept')?.value;
+  const matchingLabs = dept
+    ? appState.labs.filter(l => l.dept === dept)
+    : appState.labs;
+  const labs = matchingLabs.length ? matchingLabs : appState.labs;
+
+  select.innerHTML = labs
+    .map(l => `<option value="${escapeHtml(l.name)}" data-lab-id="${escapeHtml(l.id)}">${escapeHtml(l.name)}</option>`)
+    .join('');
+
+  if (selectedLabName && labs.some(l => l.name === selectedLabName)) {
+    select.value = selectedLabName;
+  }
 }
 
 function openEquipmentModal(editId = null) {
-  populateLabSelect();
   const form = document.getElementById('equipmentForm');
   form.reset();
 
@@ -416,63 +319,44 @@ function openEquipmentModal(editId = null) {
     document.getElementById('eqSerial').value = eq.serial;
     document.getElementById('eqName').value = eq.name;
     document.getElementById('eqDept').value = eq.dept;
-    document.getElementById('eqLab').value = eq.lab;
+    populateLabSelect(eq.dept, eq.lab);
     document.getElementById('eqStatus').value = eq.status;
     document.getElementById('eqSpecs').value = eq.specs || '';
   } else {
     document.getElementById('eqModalTitle').textContent = 'Thêm Thiết Bị Mới';
     document.getElementById('eqEditId').value = '';
+    populateLabSelect(document.getElementById('eqDept').value);
   }
   openModal('equipmentModal');
 }
 
-function saveEquipment(e) {
+async function saveEquipment(e) {
   e.preventDefault();
-  const editId = document.getElementById('eqEditId').value;
-  const code = document.getElementById('eqCode').value.trim();
-
-  const duplicateCode = appState.equipment.some(
-    x => x.code.toLowerCase() === code.toLowerCase() && x.id !== editId
-  );
-  if (duplicateCode) {
-    alert(`Mã thiết bị "${code}" đã tồn tại! Vui lòng nhập mã khác.`);
-    return;
-  }
+  const labSelect = document.getElementById('eqLab');
+  const selectedOption = labSelect.options[labSelect.selectedIndex];
 
   const payload = {
-    id: editId || 'EQ' + Date.now(),
-    code,
+    id: document.getElementById('eqEditId').value.trim(),
+    code: document.getElementById('eqCode').value.trim(),
     serial: document.getElementById('eqSerial').value.trim(),
     name: document.getElementById('eqName').value.trim(),
-    dept: document.getElementById('eqDept').value,
-    lab: document.getElementById('eqLab').value,
+    lab: labSelect.value,
+    labId: selectedOption ? (selectedOption.dataset.labId || '') : '',
     status: document.getElementById('eqStatus').value,
     specs: document.getElementById('eqSpecs').value.trim()
   };
 
-  if (editId) {
-    const idx = appState.equipment.findIndex(x => x.id === editId);
-    if (idx > -1) {
-      appState.equipment[idx] = payload;
-      if (payload.status !== 'borrowed') {
-        appState.borrows.forEach(b => {
-          if (b.eqId === payload.id && b.status === 'borrowing') {
-            b.status = 'returned';
-          }
-        });
-      }
-    }
-    showToast('Đã cập nhật thông tin thiết bị!');
-  } else {
-    appState.equipment.unshift(payload);
-    showToast('Đã thêm thiết bị mới vào hệ thống!');
+  try {
+    const res = await apiRequest('save_equipment', 'POST', payload);
+    closeModal('equipmentModal');
+    applyServerData(res.data);
+    showToast(res.message || 'Đã lưu thiết bị thành công!');
+  } catch (err) {
+    alert(err.message);
   }
-
-  closeModal('equipmentModal');
-  saveData();
 }
 
-function deleteEquipment(id) {
+async function deleteEquipment(id) {
   const eq = appState.equipment.find(x => x.id === id);
   if (!eq) return;
 
@@ -481,10 +365,16 @@ function deleteEquipment(id) {
     return;
   }
 
-  if (confirm(`Bạn có chắc muốn xóa thiết bị "${eq.name}" (${eq.code})?`)) {
-    appState.equipment = appState.equipment.filter(x => x.id !== id);
-    saveData();
-    showToast('Đã xóa thiết bị.');
+  if (!confirm(`Bạn có chắc muốn xóa thiết bị "${eq.name}" (${eq.code})?`)) {
+    return;
+  }
+
+  try {
+    const res = await apiRequest('delete_equipment', 'POST', { id });
+    applyServerData(res.data);
+    showToast(res.message || 'Đã xóa thiết bị.');
+  } catch (err) {
+    alert(err.message);
   }
 }
 
@@ -569,48 +459,35 @@ function openBorrowModal() {
   openModal('borrowModal');
 }
 
-function saveBorrow(e) {
+async function saveBorrow(e) {
   e.preventDefault();
-  const eqId = document.getElementById('borrowEqId').value;
-  const eq = appState.equipment.find(x => x.id === eqId);
-  if (!eq || eq.status !== 'ready') {
-    alert('Thiết bị này hiện không sẵn sàng để cho mượn!');
-    return;
-  }
-
-  const newBorrow = {
-    id: generateRecordId('PM', appState.borrows),
-    eqId: eq.id,
-    eqCode: eq.code,
-    eqName: eq.name,
+  const payload = {
+    eqId: document.getElementById('borrowEqId').value,
     borrowerName: document.getElementById('borrowerName').value.trim(),
     borrowerCode: document.getElementById('borrowerCode').value.trim(),
     role: document.getElementById('borrowerRole').value,
     purpose: document.getElementById('borrowPurpose').value.trim(),
-    borrowDate: getTodayLocalISO(),
-    dueDate: document.getElementById('borrowDueDate').value,
-    status: 'borrowing'
+    dueDate: document.getElementById('borrowDueDate').value
   };
 
-  eq.status = 'borrowed';
-  appState.borrows.unshift(newBorrow);
-  closeModal('borrowModal');
-  saveData();
-  showToast('Đã lập phiếu mượn thiết bị thành công!');
+  try {
+    const res = await apiRequest('save_borrow', 'POST', payload);
+    closeModal('borrowModal');
+    applyServerData(res.data);
+    showToast(res.message || 'Đã lập phiếu mượn thiết bị thành công!');
+  } catch (err) {
+    alert(err.message);
+  }
 }
 
-function returnEquipment(borrowId) {
-  const record = appState.borrows.find(b => b.id === borrowId);
-  if (!record || record.status === 'returned') return;
-  record.status = 'returned';
-
-  const eq = appState.equipment.find(e => e.id === record.eqId);
-  if (eq && eq.status !== 'broken') {
-    eq.status = 'ready';
+async function returnEquipment(borrowId) {
+  try {
+    const res = await apiRequest('return_borrow', 'POST', { id: borrowId });
+    applyServerData(res.data);
+    showToast(res.message || 'Đã nhận trả thiết bị!');
+  } catch (err) {
+    alert(err.message);
   }
-
-  saveData();
-  showToast(`Đã nhận trả thiết bị ${record.eqName}!`);
 }
 
 // ==========================================
@@ -658,49 +535,32 @@ function openMaintenanceModal() {
   openModal('maintenanceModal');
 }
 
-function saveMaintenance(e) {
+async function saveMaintenance(e) {
   e.preventDefault();
-  const eqId = document.getElementById('maintEqId').value;
-  const eq = appState.equipment.find(x => x.id === eqId);
-  if (!eq) return;
-
-  const type = document.getElementById('maintType').value;
-  const record = {
-    id: generateRecordId('BH', appState.maintenances),
-    eqId: eq.id,
-    eqCode: eq.code,
-    eqName: eq.name,
-    type,
-    issue: document.getElementById('maintIssue').value.trim(),
-    date: getTodayLocalISO(),
-    status: 'processing'
+  const payload = {
+    eqId: document.getElementById('maintEqId').value,
+    type: document.getElementById('maintType').value,
+    issue: document.getElementById('maintIssue').value.trim()
   };
 
-  if (eq.status === 'borrowed') {
-    appState.borrows.forEach(b => {
-      if (b.eqId === eq.id && b.status === 'borrowing') {
-        b.status = 'returned';
-      }
-    });
+  try {
+    const res = await apiRequest('save_maintenance', 'POST', payload);
+    closeModal('maintenanceModal');
+    applyServerData(res.data);
+    showToast(res.message || 'Đã ghi nhận báo hỏng thiết bị!');
+  } catch (err) {
+    alert(err.message);
   }
-
-  eq.status = 'broken';
-  appState.maintenances.unshift(record);
-  closeModal('maintenanceModal');
-  saveData();
-  showToast('Đã ghi nhận báo hỏng thiết bị!');
 }
 
-function completeMaintenance(maintId) {
-  const record = appState.maintenances.find(m => m.id === maintId);
-  if (!record || record.status === 'completed') return;
-  record.status = 'completed';
-
-  const eq = appState.equipment.find(e => e.id === record.eqId);
-  if (eq) eq.status = 'ready';
-
-  saveData();
-  showToast(`Đã khắc phục sự cố, thiết bị ${record.eqName} sẵn sàng hoạt động!`);
+async function completeMaintenance(maintId) {
+  try {
+    const res = await apiRequest('complete_maintenance', 'POST', { id: maintId });
+    applyServerData(res.data);
+    showToast(res.message || 'Đã khắc phục sự cố thiết bị!');
+  } catch (err) {
+    alert(err.message);
+  }
 }
 
 // ==========================================
@@ -708,7 +568,7 @@ function completeMaintenance(maintId) {
 // ==========================================
 function renderLabsGrid() {
   const grid = document.getElementById('labsGrid');
-  grid.innerHTML = LABS_DATA.map(lab => {
+  grid.innerHTML = appState.labs.map(lab => {
     const items = appState.equipment.filter(e => e.lab === lab.name);
     const ready = items.filter(e => e.status === 'ready').length;
     const broken = items.filter(e => e.status === 'broken').length;
@@ -791,53 +651,69 @@ function setAuthUI(isLoggedIn) {
   }
 }
 
-function checkAuth() {
-  const isLogged = sessionStorage.getItem(AUTH_STORAGE_KEY) === 'true';
-  setAuthUI(isLogged);
+async function checkAuth() {
+  try {
+    const res = await apiRequest('auth_check', 'GET');
+    if (res.loggedIn) {
+      setAuthUI(true);
+      await loadDataFromServer();
+    } else {
+      setAuthUI(false);
+    }
+  } catch (err) {
+    setAuthUI(false);
+  }
 }
 
-function handleLogin(e) {
+async function handleLogin(e) {
   e.preventDefault();
   const userInput = document.getElementById('loginUser');
   const passInput = document.getElementById('loginPass');
-  const user = userInput.value.trim().toLowerCase();
-  const pass = passInput.value.trim();
+  const username = userInput.value.trim().toLowerCase();
+  const password = passInput.value.trim();
 
-  // Tài khoản mặc định: 110124170@st.tvu.edu.vn / 12345
-  if (user === '110124170@st.tvu.edu.vn' && pass === '12345') {
-    sessionStorage.setItem(AUTH_STORAGE_KEY, 'true');
+  try {
+    const res = await apiRequest('login', 'POST', { username, password });
     setAuthUI(true);
-    refreshAllViews();
+    applyServerData(res.data);
     e.target.reset();
-    showToast('Đăng nhập hệ thống thành công!');
-  } else {
-    alert('Tên đăng nhập hoặc mật khẩu không chính xác! (Tài khoản: 110124170@st.tvu.edu.vn / Mật khẩu: 12345)');
+    showToast(res.message || 'Đăng nhập hệ thống thành công!');
+  } catch (err) {
+    alert(err.message + ' (Tài khoản mặc định: 110124170@st.tvu.edu.vn / Mật khẩu: 12345)');
     passInput.value = '';
     passInput.focus();
   }
 }
 
-function handleLogout() {
-  sessionStorage.removeItem(AUTH_STORAGE_KEY);
-  document.querySelectorAll('.modal-overlay.open').forEach(modal => modal.classList.remove('open'));
+async function handleLogout() {
+  try {
+    await apiRequest('logout', 'POST', {});
+  } catch (err) {
+    // Vẫn đưa giao diện về màn hình đăng nhập nếu phiên đã hết hạn
+  }
 
+  document.querySelectorAll('.modal-overlay.open').forEach(modal => modal.classList.remove('open'));
   const loginForm = document.querySelector('#loginOverlay form');
   if (loginForm) loginForm.reset();
 
+  appState = { departments: [], labs: [], equipment: [], borrows: [], maintenances: [] };
   setAuthUI(false);
   showToast('Đã đăng xuất khỏi hệ thống!');
 }
 
 // ==========================================
-// 8. KHỞI TẠO HỆ THỐNG (BẮT BUỘC PHẢI CÓ)
+// 8. KHỞI TẠO HỆ THỐNG
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-  checkAuth();
-
   const dateDisplay = document.getElementById('currentDateDisplay');
   if (dateDisplay) {
     dateDisplay.textContent =
       'Hôm nay: ' + new Date().toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  const eqDeptSelect = document.getElementById('eqDept');
+  if (eqDeptSelect) {
+    eqDeptSelect.addEventListener('change', () => populateLabSelect(eqDeptSelect.value));
   }
 
   document.querySelectorAll('.modal-overlay').forEach(overlay => {
@@ -854,5 +730,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  refreshAllViews();
+  checkAuth();
 });
