@@ -12,7 +12,7 @@
 | **Sinh viên thực hiện** | Võ Bá Thành |
 | **MSSV** | `110124170` |
 | **Lớp** | `DA24TTA` |
-| **Giảng viên hướng dẫn** | Trịnh Quốc Việt |
+| **Giảng viên hướng dẫn** | ThS. Trịnh Quốc Việt |
 | **Email liên hệ** | `vobathanh2006@gmail.com` · `110124170@st.tvu.edu.vn` |
 | **Số điện thoại** | `0343134941` |
 | **GitHub Repository** | https://github.com/vobathanh/csn-DATTA24-VoBaThanh-quanlythietbitaitruongkythuatvacongnghe |
@@ -114,7 +114,7 @@ Chi tiết xem thêm tại [`setup/README.md`](setup/README.md).
 - [ ] **4.1b — Mời GVHD làm Collaborator:** Mời giảng viên **Trịnh Quốc Việt** tại `Settings` → `Collaborators`
 - [x] **4.1c — Soạn thảo `README.md`:** Đã cập nhật đầy đủ thông tin, hướng dẫn và liên hệ (email, số điện thoại)
 - [ ] **4.1d — Commit thường xuyên:** Duy trì commit tối thiểu mỗi tuần 1 lần theo tiến độ thực hiện
-- [ ] **4.1e — Báo cáo tiến độ (`progress-report/`):** Tải lên file báo cáo tiến độ hàng tuần
+- [x] **4.1e — Báo cáo tiến độ (`progress-report/`):** Đã bổ sung [`progress-report/bao-cao-tien-do.md`](progress-report/bao-cao-tien-do.md) *(cần cập nhật trạng thái Tuần 7–8 và bổ sung bản gốc `.pdf`/`.docx` nếu có)*
 - [ ] **4.2b — Nộp link GitHub Repository:** Điền biểu mẫu (Google Form) của Khoa khi có thông báo
 - [ ] **4.2c — Fork Repository về tài khoản chung của Khoa:** Thực hiện cùng GVHD sau khi hoàn thành đồ án
 - [x] **4.3 — Tổ chức cây thư mục chuẩn:** Đã sắp xếp `setup/`, `scr/`, `progress-report/`, `thesis/` (`doc`, `pdf`, `html`, `abs`, `refs`)
