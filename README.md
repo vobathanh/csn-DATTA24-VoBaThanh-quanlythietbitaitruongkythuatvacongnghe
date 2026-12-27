@@ -13,8 +13,8 @@
 | **MSSV** | `110124170` |
 | **Lớp** | `DA24TTA` |
 | **Giảng viên hướng dẫn** | Trịnh Quốc Việt |
-| **Email liên hệ** | `110124170@st.tvu.edu.vn` · `vobathanh2006@gmail.com` |
-| **Số điện thoại** | *(Cập nhật số điện thoại của bạn tại đây)* |
+| **Email liên hệ** | `vobathanh2006@gmail.com` · `110124170@st.tvu.edu.vn` |
+| **Số điện thoại** | `0343134941` |
 | **GitHub Repository** | https://github.com/vobathanh/csn-DATTA24-VoBaThanh-quanlythietbitaitruongkythuatvacongnghe |
 
 ---
@@ -112,7 +112,7 @@ Chi tiết xem thêm tại [`setup/README.md`](setup/README.md).
 
 - [x] **4.1a — Đặt tên GitHub Repository:** `csn-DATTA24-VoBaThanh-quanlythietbitaitruongkythuatvacongnghe`
 - [ ] **4.1b — Mời GVHD làm Collaborator:** Mời giảng viên **Trịnh Quốc Việt** tại `Settings` → `Collaborators`
-- [x] **4.1c — Soạn thảo `README.md`:** Đã khởi tạo đầy đủ thông tin *(cần điền bổ sung số điện thoại)*
+- [x] **4.1c — Soạn thảo `README.md`:** Đã cập nhật đầy đủ thông tin, hướng dẫn và liên hệ (email, số điện thoại)
 - [ ] **4.1d — Commit thường xuyên:** Duy trì commit tối thiểu mỗi tuần 1 lần theo tiến độ thực hiện
 - [ ] **4.1e — Báo cáo tiến độ (`progress-report/`):** Tải lên file báo cáo tiến độ hàng tuần
 - [ ] **4.2b — Nộp link GitHub Repository:** Điền biểu mẫu (Google Form) của Khoa khi có thông báo
